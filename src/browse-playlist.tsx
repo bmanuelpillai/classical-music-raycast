@@ -23,6 +23,7 @@ export default function Command() {
                   await popToRoot();
                 }}
               />
+              <Action.OpenInBrowser title="Open Source" url={track.sourceUrl} />
             </ActionPanel>
           }
         />
