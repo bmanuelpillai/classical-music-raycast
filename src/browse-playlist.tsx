@@ -10,6 +10,7 @@ export default function Command() {
           key={track.id}
           title={track.title}
           subtitle={track.composer}
+          keywords={[track.composer]}
           actions={
             <ActionPanel>
               <Action
