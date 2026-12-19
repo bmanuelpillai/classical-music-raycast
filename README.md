@@ -20,6 +20,6 @@ npm run dev   # loads the extension into Raycast for local testing
 npm run build # type-checks and produces a distributable build
 ```
 
-Playback shells out to macOS's built-in `afplay`, so this extension is macOS-only.
+Playback runs through a small Swift helper (`assets/player.swift`) that registers with macOS Now Playing, so AirPods taps, media keys and Control Center can pause, resume and skip tracks. It's compiled with `swiftc` on first play, so it needs the Xcode Command Line Tools (`xcode-select --install`). macOS only.
 
 - **Built with Claude Code**
