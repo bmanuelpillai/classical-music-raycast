@@ -4,7 +4,6 @@ import { promisify } from "util";
 import { environment, LocalStorage } from "@raycast/api";
 import path from "path";
 
-// key name kept from the afplay days so an upgrade still stops an old player
 const PID_KEY = "current-afplay-pid";
 const SOURCE = path.join(environment.assetsPath, "player.swift");
 const BINARY = path.join(environment.supportPath, "player");
@@ -55,9 +54,11 @@ export async function stopCurrent(): Promise<void> {
   const pid = await LocalStorage.getItem<number>(PID_KEY);
   if (typeof pid === "number") {
     try {
-      process.kill(-pid);
+      // the player may have finished on its own and macOS reused its PID: only kill it if it's still ours
+      const { stdout } = await promisify(execFile)("/bin/ps", ["-p", String(pid), "-o", "comm="]);
+      if (stdout.trim() === BINARY) process.kill(-pid);
     } catch {
-      // already stopped, nothing to do
+      // already stopped (ps exits non-zero for a dead PID), nothing to do
     }
     await LocalStorage.removeItem(PID_KEY);
   }
