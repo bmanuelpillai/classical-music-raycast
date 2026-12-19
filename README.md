@@ -22,4 +22,16 @@ npm run build # type-checks and produces a distributable build
 
 Playback runs through a small Swift helper (`assets/player.swift`) that registers with macOS Now Playing, so AirPods taps, media keys and Control Center can pause, resume and skip tracks. It's compiled with `swiftc` on first play, so it needs the Xcode Command Line Tools (`xcode-select --install`). macOS only.
 
+## Troubleshooting
+
+**Media keys don't pause or skip.** macOS turns media-key presses into commands with a service called `rcd`. Some people turn it off to stop the play key from opening Apple Music, but with it off the keys do nothing in any app. Check it, and turn it back on if it says `disabled`:
+
+```sh
+launchctl print-disabled gui/$(id -u) | grep rcd
+launchctl enable gui/$(id -u)/com.apple.rcd
+launchctl bootstrap gui/$(id -u) /System/Library/LaunchAgents/com.apple.rcd.plist
+```
+
+**Apple Music opens when I press play.** While the player is running, playing or paused, the play key goes to it. Once nothing is Now Playing (after Stop Playing, or when the queue ends), macOS may open Music instead. This is normal macOS behaviour. A small app like [noTunes](https://github.com/tombonez/noTunes) closes Music as soon as it opens, and the media keys keep working.
+
 - **Built with Claude Code**
