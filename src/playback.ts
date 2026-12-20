@@ -1,19 +1,21 @@
 import { execFile, spawn } from "child_process";
-import { mkdir, stat, writeFile } from "fs/promises";
+import { mkdir, rename, stat, writeFile } from "fs/promises";
 import { promisify } from "util";
-import { environment, LocalStorage } from "@raycast/api";
+import { environment, LocalStorage, showToast, Toast } from "@raycast/api";
 import path from "path";
 
 const PID_KEY = "current-afplay-pid";
 const SOURCE = path.join(environment.assetsPath, "player.swift");
 const BINARY = path.join(environment.supportPath, "player");
 const QUEUE_FILE = path.join(environment.supportPath, "queue.json");
+const AUDIO_DIR = path.join(environment.supportPath, "audio");
 
 export interface Track {
   id: string;
   title: string;
   composer: string;
   filename: string;
+  downloadUrl: string;
   sourceUrl: string;
   license: string;
 }
@@ -29,13 +31,27 @@ async function ensurePlayer(): Promise<void> {
   }
 }
 
+// Download a track into the cache unless it's already there. The player fetches later tracks itself.
+async function download(track: Track): Promise<void> {
+  const file = path.join(AUDIO_DIR, track.filename);
+  if (await stat(file).catch(() => null)) return;
+  await showToast({ style: Toast.Style.Animated, title: `Downloading ${track.title}…` });
+  const response = await fetch(track.downloadUrl);
+  if (!response.ok) throw new Error(`Couldn't download ${track.title} (HTTP ${response.status})`);
+  // write to a temp name first so an interrupted download never looks like a cached track
+  await writeFile(`${file}.part`, new Uint8Array(await response.arrayBuffer()));
+  await rename(`${file}.part`, file);
+}
+
 export async function playQueue(tracks: Track[]): Promise<void> {
   await stopCurrent();
-  await mkdir(environment.supportPath, { recursive: true });
+  await mkdir(AUDIO_DIR, { recursive: true });
   await ensurePlayer();
+  await download(tracks[0]);
 
   const queue = tracks.map((track) => ({
-    path: path.join(environment.assetsPath, "audio", track.filename),
+    path: path.join(AUDIO_DIR, track.filename),
+    url: track.downloadUrl,
     title: track.title,
     composer: track.composer,
   }));

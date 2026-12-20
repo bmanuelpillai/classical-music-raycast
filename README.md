@@ -10,7 +10,7 @@ A Raycast extension that plays public-domain classical music — shuffled, or pi
 
 ## Music
 
-22 recordings (Bach, Beethoven, Chopin, Handel, Mozart, Pachelbel, Schubert) bundled in `assets/audio/`.
+22 public-domain recordings (Bach, Beethoven, Chopin, Handel, Mozart, Pachelbel, Schubert) from the Internet Archive, listed in `assets/tracks.json`. Each track downloads the first time it plays and is cached after that, so the first play of each needs an internet connection.
 
 ## Development
 
