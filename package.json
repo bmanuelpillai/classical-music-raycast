@@ -9,6 +9,9 @@
     "Media"
   ],
   "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
   "commands": [
     {
       "name": "play-random",
